@@ -23,6 +23,7 @@ import Settings from '@/app/admin/settings/page';
 import Freight from '@/app/admin/delivery-settings/page';
 import System from '@/app/admin/system/page';
 import Beta from '@/app/admin/beta/page';
+import { FinanceiroView } from "@/app/admin/financeiro/FinanceiroView";
 import Erp from '@/app/admin/erp/page';
 import Impersonate from '@/app/admin/impersonate/page';
 import { WhatsAppPortal } from '@/app/whatsapp/WhatsAppPortal';
@@ -41,7 +42,7 @@ const pages: Record<string, React.ComponentType> = {
   '/admin/orders': Orders, '/admin/kitchen': Kitchen, '/admin/waiter': Waiter, '/admin/delivery': Delivery, '/admin/ifood': Ifood,
   '/admin/customers': Customers, '/admin/tables': Tables, '/admin/team': Team, '/admin/staff': Staff,
   '/admin/settings': Settings, '/admin/delivery-settings': Freight, '/admin/system': System, '/admin/beta': Beta,
-  '/admin/erp': Erp, '/admin/impersonate': Impersonate, '/whatsapp': WhatsAppPortal, '/teste_pedido': TestOrderChat,
+  '/admin/financeiro': Financeiro, '/admin/erp': Erp, '/admin/impersonate': Impersonate, '/whatsapp': WhatsAppPortal, '/teste_pedido': TestOrderChat,
 };
 async function command(name: string) {
   const result = await window.workspace.command(name);
@@ -60,6 +61,22 @@ function Dashboard({ account }: { account: Account }) {
   useEffect(() => { const c = new AbortController(); fetch('/api/admin/dashboard', { signal: c.signal }).then(async r => { const d = await r.json(); if (!r.ok) throw new Error(d.error || 'Atualize a API online para disponibilizar a visão geral.'); setData(d); }).catch(e => { if (!c.signal.aborted) setError(e.message); }); return () => c.abort(); }, []);
   if (error) return <Retry error={error} retry={() => location.reload()} />;
   return data ? <OperationsDashboard {...data} canUseWhatsApp={account.role === 'admin'} /> : <p>Consultando indicadores…</p>;
+}
+function Financeiro() {
+  const [report, setReport] = useState<React.ComponentProps<typeof FinanceiroView>>();
+  const [error, setError] = useState('');
+  useEffect(() => {
+    const controller = new AbortController();
+    async function load() {
+      const response = await fetch('/api/admin/financeiro', { signal: controller.signal });
+      if (!response.ok) throw new Error('Não foi possível consultar o financeiro.');
+      setReport(await response.json());
+    }
+    load().catch(e => { if (!controller.signal.aborted) setError(e.message); });
+    return () => controller.abort();
+  }, []);
+  if (error) return <Retry error={error} retry={() => location.reload()} />;
+  return report ? <FinanceiroView {...report} /> : <p>Consultando financeiro…</p>;
 }
 function Workspace({ account }: { account: Account }) {
   return <section className="desktop-work"><h1>Olá, {account.name || 'equipe'}</h1><p>{account.jobTitle || ROLE_LABELS[account.role]}</p><div>{PERMISSIONS.filter(p => can(account, p.id)).map(p => <a key={p.id} href={p.href}><h2>{p.label}</h2><p>{p.description}</p></a>)}</div></section>;

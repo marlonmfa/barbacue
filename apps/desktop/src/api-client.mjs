@@ -3,8 +3,10 @@ import { normalizeOrigin } from './settings.mjs';
 export const localOrigin = 'barbacue-app://desktop';
 export const maxRequestBytes = 24 * 1024 * 1024;
 const routes = [
+  [/^\/api\/admin\/system$/, ['GET', 'PUT']],
+  [/^\/api\/admin\/financeiro\/extratos$/, ['GET', 'POST', 'PATCH']],
   [/^\/api\/admin\/auth$/, ['GET', 'POST', 'DELETE']],
-  [/^\/api\/admin\/(dashboard|customers|beta|system)$/, ['GET']],
+  [/^\/api\/admin\/(dashboard|customers|beta|financeiro)$/, ['GET']],
   [/^\/api\/admin\/change-password$/, ['POST']],
   [/^\/api\/admin\/(products|categories|coupons|tables|staff|employees|closed-days|catalogs)$/, ['GET', 'POST']],
   [/^\/api\/admin\/(products|categories|coupons|tables|staff|employees|closed-days)\/[A-Za-z0-9_-]+$/, ['PATCH', 'DELETE']],
@@ -67,6 +69,7 @@ export function createOnlineApi({ origin, fetch, onResponse = () => {} }) {
     try {
       const body = await requestBody(request);
       const headers = new Headers({ Accept: request.headers.get('accept') || 'application/json' });
+      if (request.method === 'PUT' && new URL(target).pathname === '/api/admin/system') headers.set('Origin', onlineOrigin);
       const contentType = request.headers.get('content-type');
       if (contentType) headers.set('Content-Type', contentType);
       const response = await fetch(target, { method: request.method, headers, body,

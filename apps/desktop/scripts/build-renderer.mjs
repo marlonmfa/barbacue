@@ -12,7 +12,7 @@ const result = await build({ entryPoints: [join(root, 'renderer/app.tsx')], outd
   bundle: true, platform: 'browser', format: 'esm', target: 'chrome142', jsx: 'automatic', minify: true, metafile: true,
   define: { 'process.env.NODE_ENV': '"production"' },
   alias: { '@': join(web, 'src'), 'next/link': join(root, 'renderer/link.tsx'), 'next/image': join(root, 'renderer/image.tsx'), 'next/navigation': join(root, 'renderer/navigation.ts') },
-  loader: { '.module.css': 'local-css' },
+  loader: { '.module.css': 'local-css', '.webp': 'dataurl' },
   plugins: [{ name: 'local-administration', setup(builder) {
     builder.onLoad({ filter: /admin\/tables\/page\.tsx$/ }, async args => ({ loader: 'tsx', contents: (await readFile(args.path, 'utf8')).replace('setOrigin(window.location.origin)', 'setOrigin(window.__BARBACUE_API_ORIGIN__)') }));
     builder.onResolve({ filter: /^(node:|pg$|drizzle-orm|next\/server|next\/headers|@\/db(?:\/|$)|@\/lib\/(?:admin-auth|staff-auth|erp|managed-catalog)$)/ }, args => ({ errors: [{ text: `Código do servidor não pode entrar no desktop: ${args.path}` }] }));
