@@ -1,0 +1,1 @@
+- `cli/ifood.mjs`: CLI do Gestor iFood (sem dependências). No Windows, `ifood.cmd` executa com o Electron do programa (`ELECTRON_RUN_AS_NODE`), vai em `resources/cli` (extraResources) e `build/installer.nsh` copia o atalho para a pasta do programa e ajusta o PATH do usuário. Em desenvolvimento: `npm run ifood --workspace=@barbacue/desktop -- ajuda`.

@@ -14,7 +14,8 @@
     "dist:win": "npm run build:renderer && npm run prepare:agent && electron-builder --win nsis --x64 --publish never && npm run stage:web",
     "pack": "npm run build:renderer && npm run prepare:agent && electron-builder --dir --publish never",
     "smoke": "npm run build:renderer && node scripts/smoke.mjs",
-    "stage:web": "node scripts/stage-web-download.mjs"
+    "stage:web": "node scripts/stage-web-download.mjs",
+    "ifood": "node cli/ifood.mjs"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "4.3.0",
@@ -65,7 +66,18 @@
         "pt_BR"
       ],
       "language": "1046",
-      "deleteAppDataOnUninstall": false
-    }
+      "deleteAppDataOnUninstall": false,
+      "include": "build/installer.nsh"
+    },
+    "extraResources": [
+      {
+        "from": "cli",
+        "to": "cli",
+        "filter": [
+          "ifood.mjs",
+          "ifood.cmd"
+        ]
+      }
+    ]
   }
 }

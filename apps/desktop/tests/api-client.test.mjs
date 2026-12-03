@@ -54,3 +54,18 @@ test('server status, first-login password state and download headers survive the
   assert.equal(response.status, 403); assert.equal((await response.json()).mustChangePassword, true); assert.equal(response.headers.get('retry-after'), '10');
   assert.deepEqual(states, [{ path: '/api/admin/orders', status: 403 }]);
 });
+
+test('finance and AI settings use only the methods provided by the server', async () => {
+  for (const [path, methods] of [
+    ['/api/admin/financeiro', ['GET']],
+    ['/api/admin/financeiro/extratos', ['GET', 'POST', 'PATCH']],
+    ['/api/admin/system', ['GET', 'PUT']],
+  ]) {
+    for (const method of methods) assert.equal(apiTarget(url(path), method, origin), origin + path);
+    assert.throws(() => apiTarget(url(path), 'DELETE', origin));
+  }
+  const forward = createOnlineApi({ origin, fetch: async (_target, init) =>
+    Response.json({ origin: init.headers.get('origin') }) });
+  const response = await forward(new Request(url('/api/admin/system'), { method: 'PUT', body: '{}' }));
+  assert.deepEqual(await response.json(), { origin });
+});

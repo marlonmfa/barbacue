@@ -19,6 +19,7 @@ export const moduleGroups = [
     { id: 'coupons', label: 'Ofertas e cupons', path: '/admin/coupons' },
   ] },
   { label: 'Gestão', items: [
+    { id: 'financeiro', label: 'DRE e fluxo de caixa', path: '/admin/financeiro' },
     { id: 'erp', label: 'ERP e financeiro', path: '/admin/erp' },
     { id: 'tables', label: 'Mesas e QR codes', path: '/admin/tables' },
     { id: 'customers', label: 'Clientes', path: '/admin/customers' },
